@@ -1,19 +1,25 @@
-# Veri ve model dosyaları
-datasets/
-checkpoints/
-*.wav
-*.pt
-*.zip
+# Python environments
+.venv/
+.venv-scivqa/
 
-# Python
+# Python cache
 __pycache__/
 *.pyc
-.venv/
-venv/
-
-# Jupyter
 .ipynb_checkpoints/
 
-# Editör / sistem
-.DS_Store
-Thumbs.db
+# Dataset
+data/raw/
+data/processed/
+data/sample50/
+
+# Model weights
+models/
+*.safetensors
+*.pth
+*.pt
+
+# Generated outputs
+outputs/
+
+# Environment variables
+.env

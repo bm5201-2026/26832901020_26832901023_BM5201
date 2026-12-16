@@ -3,5 +3,6 @@
     "**/__pycache__": true,
     "**/.ipynb_checkpoints": true
   },
-  "jupyter.notebookFileRoot": "${workspaceFolder}"
+  "jupyter.notebookFileRoot": "${workspaceFolder}",
+  "python-envs.defaultEnvManager": "ms-python.python:system"
 }

@@ -9,3 +9,6 @@ librosa
 torch
 transformers
 tqdm
+jupytext
+nbconvert
+ipykernel
