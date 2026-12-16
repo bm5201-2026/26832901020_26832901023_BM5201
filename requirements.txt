@@ -10,5 +10,7 @@ torch
 transformers
 tqdm
 jupytext
+nbformat
 nbconvert
 ipykernel
+pillow
