@@ -19,7 +19,7 @@ BM5201 Data Mining dönem projesinde her soru için ilgili makaledeki destekleyi
 | Doğrulama | 53 | 212 | 551 |
 | Test | 112 | 448 | 1.355 |
 
-Resmî eğitim kümesindeki makale kimliklerini sıralayıp 42 tohumuyla 53 makaleyi yerel doğrulamaya ayırıyoruz. Bir makalenin tüm soruları aynı kümede kalıyor. Resmî test sorularının kanıt etiketleri yayımlanmadığı için yöntemleri yerel doğrulama kümesinde karşılaştıracağız.
+Resmî eğitim kümesindeki makale kimliklerini sıralayıp 42 tohumuyla 53 makaleyi yerel doğrulamaya ayırıyoruz. Bir makalenin tüm soruları aynı kümede kalıyor. Resmî test sorularının kanıt etiketleri yayımlanmadığı için yöntemleri yerel doğrulama kümesinde karşılaştırıyoruz.
 
 ## Yerelde çalıştırma
 
@@ -32,14 +32,29 @@ python src/dataset_analysis.py
 
 PyCharm’da [dataset_analysis.py](src/dataset_analysis.py) dosyasını çalıştırınca sonuçlar konsolda görünür. Grafikler outputs/figures/ altına üç PNG, tablolar outputs/tables/ altına beş CSV olarak kaydedilir. Tekrar çalıştırınca aynı dosyalar güncellenir.
 
-## Bulgular ve sonraki deneyler
+## BM25Plus ve resmî değerlendirme
 
-630 cevaplanabilir eğitim sorusunun 429'u görsel ve metin gerektiriyor. Bu nedenle paragraf ve görsel adaylarının başarısını ayrı inceleyeceğiz. Eğitimdeki 14.160 paragrafın 450'si en az bir kez kanıt olarak etiketli. Aday havuzuna tüm paragrafları alacağız.
+Proje kökünde sırasıyla şu komutları çalıştırabilirsiniz.
 
-Eğitimdeki 1.412 tablo ve 988 şeklin dağılımına göre 50 görsellik pilot için 29 tablo ve 21 şekil öneriyoruz. PaddleOCR PP-OCRv6 Small ile çıkarılacak metnin katkısını BM25 üzerinde ölçeceğiz. Ödev 2 için Ettin 17M, Ettin 32M ve MiniLM yeniden sıralayıcı adaylarıdır. Henüz OCR, BM25 veya yeniden sıralama puanı raporlanmadı.
+```bash
+python src/bm25_baseline.py
+python src/bm25_grid.py
+python src/score_bm25.py
+```
+
+İlk komut varsayılan sıralamayı, ikincisi eğitimde 35 ayarın Recall@10 karşılaştırmasını üretir. Son komut [eğitim tablosundan](outputs/bm25_grid/train_grid.csv) en iyi ayarı okuyarak her iki modeli aynı 212 doğrulama sorusunda değerlendirir. Tablo hazırsa son komut yeterlidir.
+
+[Codabench SciVQA 2027](https://www.codabench.org/competitions/18752/) paketinden (scoring_program-15102.zip) yalnızca eval_retrieval.py ve utils.py kullanıldı. src/official_scoring/ içinde tek uyarlama utils modülünün göreli içe aktarımıdır. answer sütunu kullanılmaz. outputs/official_validation/ altında her ayar için predictions ve scores dosyaları ile comparison.csv üretilir. Bunlar yerel doğrulama çıktılarıdır.
+
+| BM25Plus Top-2 | Açık uçlu F1 | İkili F1 | Çoktan seçmeli F1 | Makro F1 | Cevapsız doğruluğu |
+|---|---:|---:|---:|---:|---:|
+| Varsayılan (1,5 ve 0,75) | 0,5189 | 0,4975 | 0,5157 | 0,5107 | 0 |
+| Seçilen (2,5 ve 1) | 0,5528 | 0,5711 | 0,5535 | 0,5591 | 0 |
+
+Eğitimde 630 cevaplanabilir sorunun 572’sinin iki kanıtı vardı. Bu nedenle ilk karşılaştırmada iki aday seçtik. Makro F1, 159 cevaplanabilir sorunun ortalamasıdır. Sabit Top-2 boş liste üretemediği için 53 cevapsız sorudaki doğruluk sıfırdır. Windows OCR ile 50 görselde ön deneme yapıldı. Sıralama yalnızca makale paragraflarını ve görsel açıklamalarını kullanır.
 
 ## İlerleme ve kaynaklar
 
 - 16 Aralık 2026 — Veri doğrulama, makale bazlı ayrım, soru, paragraf ve görüntü analizi ve sonuçların CSV ve PNG olarak kaydedilmesi.
 - Veri ve etiket şeması yukarıdaki SciVQA veri kartına dayanır.
-- Python araçları arasında pandas, NumPy, Matplotlib, ve Pillow yer alır. Kod geliştirme, veri kontrolü ve Türkçe rapor taslağında OpenAI Codex desteği kullanıldı.
+- Python araçları arasında pandas, NumPy, Matplotlib, ve Pillow yer alır. Kod geliştirme ve veri kontrolünde  OpenAI Codex desteği kullanıldı.

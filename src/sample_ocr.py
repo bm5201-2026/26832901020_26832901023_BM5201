@@ -1,4 +1,4 @@
-"""Eğitim kümesinden sabit tohumla 50 görsel seçer."""
+"""Eğitim kümesinden 50 görsel seçer."""
 import csv
 import json
 from io import BytesIO
