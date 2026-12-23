@@ -1,8 +1,19 @@
 
 import json
 
-from bm25_baseline import DEST, build_index, candidates, evidence_ids, rank
-from dataset_analysis import load_split
+from bm25 import DEFAULT, LABELS, PaperIndex, evidence_ids, rank
+from dataset_analysis import OUTPUT, load_split
+
+DEST = OUTPUT / "bm25"
+
+
+def setting():
+    # Eğitimde seçilen ayar varsa onu, yoksa varsayılan BM25Plus ayarını kullanır.
+    path = DEST / "selection.json"
+    if path.is_file():
+        final = json.loads(path.read_text(encoding="utf-8"))["final"]
+        return final["variant"], final["k1"], final["b"]
+    return ("bm25plus_lib", *DEFAULT)
 
 
 def main():
@@ -15,8 +26,10 @@ def main():
         print("Bu kimlik yerel veri kümesinde bulunamadı.")
         return
     paper = papers[pid]
-    index = build_index(paper)
-    texts = candidates(paper)
+    index = PaperIndex(paper)
+    texts = index.texts
+    variant, k1, b = setting()
+    print(f"{LABELS[variant]} | k1={k1} b={b}")
     examples = [q for q in questions if q["paper_id"] == pid]
     print(f"{split} | {len(texts)} aday")
     for n, q in enumerate(examples, 1):
@@ -35,7 +48,7 @@ def main():
         if not limit.isdecimal() or int(limit) < 1:
             print("Pozitif bir sayı girin.")
             continue
-        ranked = rank(index, query)
+        ranked = rank(index, index.query(query), variant, k1, b)
         results = [{"rank": n, "type": key[0], "id": key[1], "score": score,
                     "text": texts[key]} for n, (key, score) in enumerate(ranked, 1)]
         record = {"paper_id": pid, "split": split, "question": query, "results": results}
@@ -50,12 +63,12 @@ def main():
         for item in results[:int(limit)]:
             label = "Paragraf" if item["type"] == "paragraph" else "Görsel açıklaması"
             mark = " [doğru kanıt]" if item["rank"] in record.get("gold_ranks", []) else ""
-            print(f"\n{item['rank']}. {label} | {item['id']} | BM25Plus {item['score']:.3f}{mark}")
+            print(f"\n{item['rank']}. {label} | {item['id']} | BM25 {item['score']:.3f}{mark}")
             print(item["text"])
         DEST.mkdir(parents=True, exist_ok=True)
         with (DEST / "demo.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
-        print("Tüm adaylar outputs/bm25_plus/demo.jsonl dosyasına eklendi.")
+        print("Tüm adaylar outputs/bm25/demo.jsonl dosyasına eklendi.")
 
 
 if __name__ == "__main__":
