@@ -58,6 +58,20 @@ rank_bm25 0.2.2'de BM25Plus'ın δ terimi her adaya eklendiği için sıralamay�
 
 Eğitimde 630 cevaplanabilir sorunun 572’sinin iki kanıtı vardı. Bu nedenle iki aday seçiyoruz. Kanıtı olan her eğitim sorusunda en az bir görsel bulunduğu için yeni kural ilk sıradaki görseli her zaman seçer. Son satırdaki ayar yalnızca eğitim F1'ine göre seçildi. Makro F1, 159 cevaplanabilir sorunun ortalamasıdır. Sabit Top-2 boş liste üretemediği için 53 cevapsız sorudaki doğruluk sıfırdır. Windows OCR ile 50 görselde ön deneme yapıldı. Sıralama yalnızca makale paragraflarını ve görsel açıklamalarını kullanır.
 
+## Hazır reranker modelleri (eğitimsiz)
+
+BM25'in aday listesini hazır, eğitilmemiş reranker modelleriyle yeniden sıralıyoruz. Modeller: [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) ve [Ettin reranker](https://huggingface.co/cross-encoder/ettin-reranker-17m-v1) ailesinden 17M, 32M, 68M ve 150M. Görseller başlık yazılarıyla temsil edilir.
+
+```bash
+python src/candidates.py      # aday listeleri (CPU)
+python src/rerank.py          # model puanları (GPU varsa kullanılır, 4 GB yeterli)
+python src/rerank_eval.py     # ayar seçimi ve resmî değerlendirme (CPU)
+```
+
+- [candidates.py](src/candidates.py): Her soru için makalenin tüm görsellerini ve BM25'in en iyi 10 paragrafını aday olarak alır. Eğitimde bu liste kanıtların %97,15'ini içerir (BM25'in ilk 20 adayında %84,98).
+- [rerank.py](src/rerank.py): Adayları modellerle puanlar. Belirli modeller için `--models ettin_68m ettin_150m`. Puanı hazır olan model ve ayrım atlanır.
+- [rerank_eval.py](src/rerank_eval.py): Her model için yalnız model puanını ve BM25 ile ağırlıklı birleşimini değerlendirir. Ağırlık ve kanıt seçim kuralı yalnız eğitimde seçilir. Doğrulama resmî puanlayıcıyla bir kez ölçülür ve BM25'e göre fark makale düzeyinde bootstrap ile raporlanır. Çıktılar outputs/rerank/ altındadır.
+
 ## İlerleme ve kaynaklar
 
 - 16 Aralık 2026 — Veri doğrulama, makale bazlı ayrım, soru, paragraf ve görüntü analizi ve sonuçların CSV ve PNG olarak kaydedilmesi.
