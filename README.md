@@ -23,7 +23,7 @@ Resmî eğitim kümesindeki makale kimliklerini sıralayıp 42 tohumuyla 53 maka
 
 ## Yerelde çalıştırma
 
-Python 3.10 veya üzeri bir ortamda proje kökünden çalıştırın.
+Komutları bu README ile aynı klasörden çalıştırın. Bu bilgisayarda PyCharm için üst klasördeki `.venv` yorumlayıcısını seçebilirsiniz. Kod, `data/raw/train/images.zip` dosyasını proje klasöründe ve üst klasörlerde arar. Çıktılar bulunan `data/` klasörünün yanındaki `outputs/` dizinine yazılır.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -58,23 +58,74 @@ rank_bm25 0.2.2'de BM25Plus'ın δ terimi her adaya eklendiği için sıralamay�
 
 Eğitimde 630 cevaplanabilir sorunun 572’sinin iki kanıtı vardı. Bu nedenle iki aday seçiyoruz. Kanıtı olan her eğitim sorusunda en az bir görsel bulunduğu için yeni kural ilk sıradaki görseli her zaman seçer. Son satırdaki ayar yalnızca eğitim F1'ine göre seçildi. Makro F1, 159 cevaplanabilir sorunun ortalamasıdır. Sabit Top-2 boş liste üretemediği için 53 cevapsız sorudaki doğruluk sıfırdır. Windows OCR ile 50 görselde ön deneme yapıldı. Sıralama yalnızca makale paragraflarını ve görsel açıklamalarını kullanır.
 
-## Hazır reranker modelleri (eğitimsiz)
+## Hazır modellerle yeniden sıralama
 
-BM25'in aday listesini hazır, eğitilmemiş reranker modelleriyle yeniden sıralıyoruz. Modeller: [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) ve [Ettin reranker](https://huggingface.co/cross-encoder/ettin-reranker-17m-v1) ailesinden 17M, 32M, 68M ve 150M. Görseller başlık yazılarıyla temsil edilir.
+BM25'in aday listesini hazır reranker modelleriyle yeniden sıralıyoruz. Modeller: [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) ve [Ettin reranker](https://huggingface.co/cross-encoder/ettin-reranker-17m-v1) ailesinden 17M, 32M, 68M ve 150M. Görseller başlık yazılarıyla temsil edilir.
 
 ```bash
 python src/candidates.py      # aday listeleri (CPU)
-python src/rerank.py          # model puanları (GPU varsa kullanılır, 4 GB yeterli)
+python src/rerank.py          # model puanları (GPU varsa kullanılır)
 python src/rerank_eval.py     # ayar seçimi ve resmî değerlendirme (CPU)
 ```
 
-- [candidates.py](src/candidates.py): Her soru için makalenin tüm görsellerini ve BM25'in en iyi 10 paragrafını aday olarak alır. Eğitimde bu liste kanıtların %97,15'ini içerir (BM25'in ilk 20 adayında %84,98).
+- [candidates.py](src/candidates.py): Her soru için makalenin tüm görsellerini ve BM25'in en iyi 10 paragrafını aday olarak alır. Bu liste eğitimde kanıtların %96,37’sini, doğrulamada %98,42’sini içerdi.
 - [rerank.py](src/rerank.py): Adayları modellerle puanlar. Belirli modeller için `--models ettin_68m ettin_150m`. Puanı hazır olan model ve ayrım atlanır.
 - [rerank_eval.py](src/rerank_eval.py): Her model için yalnız model puanını ve BM25 ile ağırlıklı birleşimini değerlendirir. Ağırlık ve kanıt seçim kuralı yalnız eğitimde seçilir. Doğrulama resmî puanlayıcıyla bir kez ölçülür ve BM25'e göre fark makale düzeyinde bootstrap ile raporlanır. Çıktılar outputs/rerank/ altındadır.
+
+## Ettin 17M ince ayarı
+
+[finetune.py](src/finetune.py) eğitim makalelerinin 168’ini (672 soru) ağırlıkları güncellemek, 42’sini (168 soru) epoch ve sıralama ayarlarını seçmek için kullanır. Ayrım makale bazındadır ve rastgelelik tohumu 42’dir. 53 makalelik yerel doğrulama kümesi bu seçimlerin dışında tutulur.
+
+Her turda 1.022 doğru soru–kanıt çiftini koruduk. Cevaplanabilir her soruda BM25+ sırasındaki ilk üç yanlış adayı ve kalanlardan rastgele bir adayı aldık. Cevapsız sorularda ilk iki adayı negatif olarak kullandık. Böylece her turda 2.352 negatif dahil toplam 3.374 çiftle eğitim yaptık.
+
+Ettin 17M'in tüm ağırlıklarını AdamW ve ikili çapraz entropiyle güncelledik. Öğrenme oranı 0,00002, etkin grup büyüklüğü 16 idi. Epoch seçiminde yalnızca model skorunu ve görsel öncelikli seçim kuralını kullandık. İki tur üst üste iyileşme olmazsa eğitimi durduracak şekilde en fazla beş tur planladık. Geliştirme F1'i %58,81’den %70,08’e yükseldi. En iyi sonuç beşinci turda alındı.
+
+### Yerel doğrulama sonuçları
+
+Aşağıdaki karşılaştırmada her modelin BM25+ ağırlığını ve seçim kuralını aynı 42 geliştirme makalesinde seçtik. Bu yüzden birleşik sonuçlar, ayarları 210 makalede seçen `rerank_eval.py` çıktısından farklı olabilir. Tablodaki makro F1, cevaplanabilir 159 sorunun ortalamasıdır. Bu aşamada her soruya iki kanıt döndürülür.
+
+| Model | Tek başına F1 (%) | BM25+ ile F1 (%) |
+|---|---:|---:|
+| BM25+ | 64,88 | — |
+| MiniLM-L6 | 58,30 | 61,80 |
+| Ettin 17M | 65,26 | 66,21 |
+| Ettin 32M | 64,63 | 66,21 |
+| Ettin 68M | 65,51 | 66,46 |
+| Ettin 150M | 67,15 | 68,09 |
+| **İnce ayarlı Ettin 17M** | **68,30** | **74,47** |
+
+%30 BM25+ ve %70 ince ayarlı Ettin 17M birleşimi, aynı ağırlıklarla kullanılan hazır 17M'e göre 8,26 yüzde puan kazandırdı. Makale bazında 10.000 tekrarlı eşleştirilmiş bootstrap ile %95 güven aralığı 4,59–11,89 yüzde puandı. Yalnızca 17M için ince ayar tamamlandı.
+
+### Cevapsız soru kararı
+
+[answerability.py](src/answerability.py) ham model puanlarını, puan farklarını, soru uzunluğunu ve kelime örtüşmesini kullanır. Geliştirme kümesinde sınıflandırıcılar için makale bazlı beş katlı çapraz doğrulama uyguladık. Yöntem ve eşiği dengeli doğruluğa göre seçtik.
+
+| Yöntem | Cevaplanabilir F1 (%) | Cevapsız doğruluğu (%) | Yanlış boş bırakılan soru |
+|---|---:|---:|---:|
+| Her zaman iki kanıt | 74,47 | 0,00 | 0 |
+| Skor eşiği | 61,19 | 81,13 | 30 |
+| Lojistik regresyon | 59,50 | 90,57 | 35 |
+| Rastgele orman | 68,18 | 81,13 | 15 |
+
+Geliştirmede seçilen lojistik regresyon, doğrulamada 53 cevapsız sorunun 48’ini doğru belirledi. Ancak 35 cevaplanabilir soruyu da boş bıraktı. Rastgele orman bu hatayı 15 soruya düşürdü. Sonuçlar yerel doğrulamaya aittir. Yarışma testinde yalnızca tahmin üretildi.
+
+### İnce ayarı yeniden çalıştırma
+
+Önce aday listeleri, hazır modelin doğrulama ve test skorları ile yerel model önbelleği hazır olmalıdır. Eğitim çevrimdışı çalışır. Mevcut çıktıları korumak istiyorsanız yeniden çalıştırmadan önce `outputs/finetune/` klasörünü yedekleyin.
+
+```bash
+python src/finetune.py --models ettin_17m --device cpu
+```
+
+Bu komut cevaplanabilirlik değerlendirmesini de çalıştırır. Model adı verilmezse 17M ve 150M sırayla eğitilir. Bu deneyde Python 3.11, PyTorch 2.10.0+cpu, transformers 5.7.0 ve sentence-transformers 5.7.0 kullanıldı.
+
+- `outputs/finetune/ettin_17m/` altında epoch geçmişi, seçilen ayarlar, en iyi ağırlıklar ve tahminler bulunur.
+- `comparison.csv` çalıştırılan modellerin hazır ve ince ayarlı sonuçlarını, `decision_validation.csv` cevaplanabilirlik sonuçlarını içerir.
+- Tüm hazır modellerle yapılan ek karşılaştırma `matched_comparison.csv` ve `matched_bootstrap.json` dosyalarına ayrı olarak kaydedildi. Bu iki dosya standart eğitim komutuyla üretilmez.
 
 ## İlerleme ve kaynaklar
 
 - 16 Aralık 2026 — Veri doğrulama, makale bazlı ayrım, soru, paragraf ve görüntü analizi ve sonuçların CSV ve PNG olarak kaydedilmesi.
 - 21 Aralık 2026 — BM25 baseline revizyonu: türlerin kendi uygulamamızla karşılaştırılması, genişletilmiş k₁ aralığı, F1 ile seçim ve görsel öncelikli kanıt seçimi.
 - Veri ve etiket şeması yukarıdaki SciVQA veri kartına dayanır.
-- Python araçları arasında pandas, NumPy, Matplotlib, ve Pillow yer alır. Kod geliştirme ve veri kontrolünde  OpenAI Codex desteği kullanıldı.
+- Python araçları arasında pandas, NumPy, Matplotlib, ve Pillow yer alır.
