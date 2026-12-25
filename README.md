@@ -23,7 +23,7 @@ Resmî eğitim kümesindeki makale kimliklerini sıralayıp 42 tohumuyla 53 maka
 
 ## Yerelde çalıştırma
 
-Komutları bu README ile aynı klasörden çalıştırın. Bu bilgisayarda PyCharm için üst klasördeki `.venv` yorumlayıcısını seçebilirsiniz. Kod, `data/raw/train/images.zip` dosyasını proje klasöründe ve üst klasörlerde arar. Çıktılar bulunan `data/` klasörünün yanındaki `outputs/` dizinine yazılır.
+Komutları bu README ile aynı klasörden çalıştırın. Bu bilgisayarda PyCharm için bu klasördeki `.venv\Scripts\python.exe` yorumlayıcısını seçebilirsiniz. Kod, `data/raw/train/images.zip` dosyasını proje klasöründe ve üst klasörlerde arar. Çıktılar bulunan `data/` klasörünün yanındaki `outputs/` dizinine yazılır.
 
 ```bash
 python -m pip install -r requirements.txt

@@ -1,0 +1,18 @@
+{
+  "model": {
+    "mean_difference": 0.06771488469601676,
+    "ci_low": 0.02033542976939204,
+    "ci_high": 0.11593291404612158,
+    "increased": 42,
+    "decreased": 19,
+    "unchanged": 98
+  },
+  "birlesik": {
+    "mean_difference": 0.06205450733752621,
+    "ci_low": 0.023265199161425613,
+    "ci_high": 0.10126834381551347,
+    "increased": 34,
+    "decreased": 14,
+    "unchanged": 111
+  }
+}

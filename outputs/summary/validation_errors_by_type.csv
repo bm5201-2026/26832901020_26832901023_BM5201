@@ -1,0 +1,5 @@
+﻿type,n,gold,absent_from_pool,ranking_metric_pct,final_metric_pct,exact,partial,zero,empty_predictions
+infinite,53,107,4,88.302,81.698,37,12,4,4
+finite binary,53,106,1,80.44,76.667,32,16,5,2
+finite non-binary,53,104,0,73.27,69.182,24,25,4,3
+unanswerable,53,0,0,0.0,88.679,47,0,6,47

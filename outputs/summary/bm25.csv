@@ -1,0 +1,4 @@
+model,variant,k1,b,rule,questions,macro_f1,micro_f1,infinite_f1,binary_f1,nonbinary_f1,unanswerable_acc
+eski_varsayilan,bm25plus_lib,1.5,0.75,top2,212,0.5107,0.5102,0.5189,0.4975,0.5157,0.0
+eski_secilen,bm25plus_lib,2.5,1.0,top2,212,0.5591,0.5606,0.5528,0.5711,0.5535,0.0
+yeni,bm25plus,5.0,1.0,image_first,212,0.6488,0.6488,0.6566,0.6516,0.6384,0.0

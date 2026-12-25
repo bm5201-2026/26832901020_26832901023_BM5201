@@ -1,0 +1,9 @@
+model,method,selected,missed_answerable,retrieval_answerable.macro_f1,retrieval_unanswerable.accuracy
+ettin_17m,sabit,False,0,0.7447,0.0
+ettin_17m,lojistik,True,35,0.595,0.9057
+ettin_17m,orman,False,15,0.6818,0.8113
+ettin_17m,esik,False,30,0.6119,0.8113
+ettin_150m,sabit,False,0,0.8067,0.0
+ettin_150m,lojistik,True,9,0.7585,0.8868
+ettin_150m,orman,False,11,0.7522,0.8868
+ettin_150m,esik,False,31,0.6621,0.9434

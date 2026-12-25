@@ -19,7 +19,18 @@ models/
 *.pt
 
 # Generated outputs
-outputs/
+/outputs/*
+!/outputs/summary/
+/outputs/summary/*
+!/outputs/summary/bm25.csv
+!/outputs/summary/pretrained.csv
+!/outputs/summary/finetuning.csv
+!/outputs/summary/decisions.csv
+!/outputs/summary/epochs_17m.csv
+!/outputs/summary/epochs_150m.csv
+!/outputs/summary/bootstrap_150m_vs_17m.json
+!/outputs/summary/validation_errors_by_type.csv
+!/outputs/summary/nonbinary_weight_diagnostic.csv
 
 # Environment variables
 .env

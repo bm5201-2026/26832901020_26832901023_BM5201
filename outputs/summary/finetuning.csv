@@ -1,0 +1,9 @@
+model,stage,mode,w,rule,dev_f1,macro_f1,unanswerable_acc,infinite,finite_binary,finite_non_binary
+ettin_17m,hazir,birlesik,0.3,image_first,0.6087301587301588,0.6621,0.0,0.6396,0.6704,0.6761
+ettin_17m,hazir,model,0.0,image_first,0.5880952380952381,0.6526,0.0,0.6679,0.6327,0.6572
+ettin_17m,ince,birlesik,0.3,image_first,0.7277777777777777,0.7447,0.0,0.7509,0.7535,0.7296
+ettin_17m,ince,model,0.0,image_first,0.7007936507936509,0.683,0.0,0.6604,0.7252,0.6635
+ettin_150m,hazir,birlesik,0.1,image_first,0.676984126984127,0.6809,0.0,0.6679,0.6704,0.7044
+ettin_150m,hazir,model,0.0,image_first,0.6531746031746033,0.6715,0.0,0.6585,0.6704,0.6855
+ettin_150m,ince,birlesik,0.2,image_first,0.8079365079365081,0.8067,0.0,0.883,0.8044,0.7327
+ettin_150m,ince,model,0.0,image_first,0.7928571428571429,0.7507,0.0,0.7906,0.795,0.6667
